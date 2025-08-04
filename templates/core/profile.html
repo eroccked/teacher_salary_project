@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Профіль (Ставки){% endblock %}
+
+{% block content %}
+    <h1>Налаштування профілю: Ставки за заняття</h1>
+
+    <h2>Редагувати існуючі ставки</h2>
+    <form method="post">
+        {% csrf_token %}
+        {% for form in existing_forms %}
+            <div class="lesson-type-form">
+                <h3>
+                    {{ form.instance.name }}
+                    <form action="{% url 'delete_lesson_type' pk=form.instance.pk %}" method="post"
+                          style="display:inline; margin-left: 15px;">
+                        {% csrf_token %}
+                        <button type="submit" class="delete-btn"
+                                onclick="return confirm('Ви впевнені, що хочете видалити цей тип заняття? Це також видалить всі пов\'язані записи про проведені заняття цього типу (якщо в моделі LessonType не було PROTECT).')">
+                            Видалити
+                        </button>
+                    </form>
+                </h3>
+                {{ form.as_p }}
+            </div>
+        {% endfor %}
+        <button type="submit">Зберегти всі зміни</button>
+    </form>
+
+    <div class="add-new">
+        <h2>Додати новий тип заняття</h2>
+        <form method="post" action="{% url 'profile' %}">
+            {% csrf_token %}
+            {{ new_lesson_type_form.as_p }}
+            <button type="submit" name="add_new_type">Додати новий тип</button>
+        </form>
+    </div>
+{% endblock content %}

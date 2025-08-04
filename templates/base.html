@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Зарплата Викладача{% endblock %}</title>
+    <style>
+        /* Спільні CSS стилі для всього додатку */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0; /* Видалимо зовнішні відступи */
+            background-color: #f4f4f4;
+            color: #333;
+        }
+
+        nav {
+            background-color: #333;
+            padding: 10px 20px; /* Додамо горизонтальні відступи */
+            border-radius: 0 0 5px 5px; /* Заокруглимо лише нижні кути */
+            display: flex; /* Для вирівнювання елементів навігації */
+            justify-content: flex-start; /* Вирівнювання по лівому краю */
+            align-items: center; /* Вирівнювання по центру вертикально */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        nav a {
+            color: white;
+            margin-right: 20px; /* Збільшимо відступ між посиланнями */
+            text-decoration: none;
+            font-weight: bold;
+            padding: 5px 0; /* Додамо трохи вертикального відступу для кращого натискання */
+            transition: color 0.3s ease; /* Плавний перехід кольору */
+        }
+
+        nav a:hover {
+            color: #f0f0f0; /* Трохи світліший колір при наведенні */
+            text-decoration: underline;
+        }
+
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin: 20px auto; /* Центруємо контейнер і додаємо відступи */
+            max-width: 960px; /* Обмежимо максимальну ширину */
+        }
+
+        h1, h2, h3 {
+            color: #333;
+            margin-top: 0; /* Приберемо верхній відступ для заголовків в контейнері */
+        }
+
+        /* Стилі для повідомлень Django Messages */
+        .messages {
+            list-style-type: none;
+            padding: 10px 20px; /* Збільшимо горизонтальний відступ */
+            margin: 10px auto; /* Центруємо і додаємо відступи */
+            max-width: 960px; /* Обмежимо ширину, як у контейнера */
+            border-radius: 5px;
+        }
+
+        .messages li {
+            padding: 8px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+        }
+
+        .messages .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .messages .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .messages .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        /* Стилі для таблиць */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px; /* Збільшимо відступи в комірках */
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) { /* Чергування кольорів рядків таблиці */
+            background-color: #f9f9f9;
+        }
+
+        tr:hover { /* Ефект при наведенні на рядок таблиці */
+            background-color: #f1f1f1;
+        }
+
+        /* Стилі для форм */
+        form {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #eaf6ff;
+            border-radius: 8px;
+        }
+
+        form div {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input[type="text"], input[type="number"], input[type="date"], select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box; /* Ensures padding doesn't affect total width */
+        }
+
+        input[type="submit"], button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        button[name="add_new_type"] { /* Стиль для кнопки додавання нового типу */
+            background-color: #007bff;
+        }
+
+        button[name="add_new_type"]:hover {
+            background-color: #0056b3;
+        }
+
+        /* Стилі для кнопок видалення */
+        button.delete-btn { /* Застосовуємо до обох форм видалення */
+            background-color: #dc3545 !important; /* !important, щоб перебити інші стилі */
+            color: white;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background-color 0.3s ease;
+        }
+
+        button.delete-btn:hover {
+            background-color: #c82333 !important;
+        }
+
+        .helptext {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .errorlist {
+            color: red;
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* Стилі для профілю */
+        .lesson-type-form {
+            border: 1px solid #eee;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+
+        .lesson-type-form h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            display: flex; /* Для вирівнювання кнопки видалення */
+            justify-content: space-between; /* Розміщення назви та кнопки по краях */
+            align-items: center;
+        }
+
+        .add-new {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .add-new form {
+            background-color: #e6ffe6; /* Трохи інший фон для форми додавання */
+        }
+
+        /* Специфічні стилі для сторінки звітів */
+        .report-filters {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #eaf6ff;
+            border-radius: 8px;
+        }
+
+        .report-filters form {
+            background-color: transparent; /* Перекриваємо загальний фон форми */
+            padding: 0;
+        }
+
+        .report-filters .form-group {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+    </style>
+</head>
+<body>
+<nav>
+    <a href="{% url 'home' %}">Головна</a>
+    {% if user.is_authenticated %}
+        <a href="{% url 'add_lesson' %}">Додати заняття</a>
+        <a href="{% url 'reports' %}">Звіти</a>
+        <a href="{% url 'profile' %}">Профіль (Ставки)</a>
+        <span style="color: white; margin-left: auto; margin-right: 10px;">Привіт, {{ user.username }}!</span>
+        {# Змінено з <a> на <form> для безпечного виходу #}
+        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+            {# Важливо: display:inline, щоб не ламати навігацію #}
+            {% csrf_token %}
+            <button type="submit" style="
+                background: none;
+                border: none;
+                color: white;
+                cursor: pointer;
+                font-weight: bold;
+                font-size: 1em; /* Розмір тексту як у посилань */
+                padding: 0; /* Прибираємо стандартний відступ кнопки */
+                margin: 0; /* Прибираємо стандартний відступ кнопки */
+                text-decoration: none; /* Забираємо підкреслення за замовчуванням */
+                transition: color 0.3s ease;
+            ">Вийти
+            </button>
+        </form>
+    {% else %}
+        <a href="{% url 'login' %}">Увійти</a>
+        <a href="{% url 'signup' %}">Реєстрація</a>
+    {% endif %}
+</nav>
+
+{% if messages %}
+    <ul class="messages">
+        {% for message in messages %}
+            <li {% if message.tags %}class="{{ message.tags }}"{% endif %}>
+                {{ message }}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<div class="container">
+    {% block content %}
+        {# Content from other templates will be inserted here #}
+    {% endblock content %}
+</div>
+</body>
+</html>

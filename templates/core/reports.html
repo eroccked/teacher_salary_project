@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Звіти по зарплаті{% endblock %}
+
+{% block content %}
+    <h1>Звіти по проведенних заняттях</h1>
+
+    <div class="report-filters"> {# Використовуємо клас, визначений в base.html #}
+        <h2>Вибір періоду</h2>
+        <form method="get" action="{% url 'reports' %}" class="form-group"> {# Додав клас form-group #}
+            <div>
+                <label for="start_date">З дати:</label>
+                <input type="date" id="start_date" name="start_date" value="{{ start_date|date:'Y-m-d' }}">
+            </div>
+            <div>
+                <label for="end_date">По дату:</label>
+                <input type="date" id="end_date" name="end_date" value="{{ end_date|date:'Y-m-d' }}">
+            </div>
+            <input type="hidden" name="report_type" value="custom">
+            <button type="submit">Показати за період</button>
+        </form>
+        <form method="get" action="{% url 'reports' %}" style="margin-top: 10px;">
+            <input type="hidden" name="report_type" value="month">
+            <button type="submit">Показати за поточний місяць</button>
+        </form>
+    </div>
+
+    <h2>Звіт за період: {{ start_date|date:"d.m.Y" }} - {{ end_date|date:"d.m.Y" }}</h2>
+    <p style="font-size: 1.2em; font-weight: bold;">Загальний дохід: <span
+            style="color: #28a745;">{{ total_income|floatformat:2 }} грн</span></p>
+
+    <h3>Деталізація по типах занять:</h3>
+    {% if detailed_report %}
+        <table>
+            <thead>
+            <tr>
+                <th>Тип заняття</th>
+                <th>Загальна кількість</th>
+                <th>Загальний дохід</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for item in detailed_report %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.total_quantity|floatformat:2 }}</td>
+                    <td>{{ item.total_income|floatformat:2 }} грн</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Немає даних для детального звіту за обраний період.</p>
+    {% endif %}
+
+    <h3 style="margin-top: 30px;">Всі проведені заняття за період:</h3>
+    {% if lessons %}
+        <table>
+            <thead>
+            <tr>
+                <th>Дата</th>
+                <th>Тип заняття</th>
+                <th>Кількість</th>
+                <th>Дохід</th>
+                <th>Дії</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for lesson in lessons %}
+                <tr>
+                    <td>{{ lesson.date|date:"Y-m-d" }}</td>
+                    <td>{{ lesson.lesson_type.name }}</td>
+                    <td>{{ lesson.quantity }}</td>
+                    <td>{{ lesson.income|floatformat:2 }} грн</td>
+                    <td>
+                        <form action="{% url 'delete_lesson_conducted' pk=lesson.pk %}" method="post"
+                              style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="delete-btn"
+                                    onclick="return confirm('Ви впевнені, що хочете видалити цей запис про заняття?')">
+                                Видалити
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Жодного заняття не було проведено за обраний період.</p>
+    {% endif %}
+{% endblock content %}

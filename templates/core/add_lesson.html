@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block title %}Додати заняття{% endblock %}
+
+{% block content %}
+    <h1>Додати нове проведене заняття</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Зберегти заняття</button>
+    </form>
+{% endblock content %}
